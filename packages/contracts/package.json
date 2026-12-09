@@ -1,0 +1,21 @@
+{
+  "name": "@wordfloat/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "桌面端与服务端共享的 API 契约（zod schema + 推导类型）",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

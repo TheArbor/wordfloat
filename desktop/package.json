@@ -1,0 +1,31 @@
+{
+  "name": "@wordfloat/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "author": "WordFloat",
+  "description": "WordFloat 英语生词悬浮窗（Electron + React + TypeScript）",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "build": "npm run typecheck && electron-vite build",
+    "package:win": "npm run build && electron-builder --win nsis portable",
+    "package:dir": "npm run build && electron-builder --dir"
+  },
+  "dependencies": {
+    "@wordfloat/contracts": "*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.2",
+    "electron": "45.6.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^4.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}

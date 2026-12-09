@@ -1,0 +1,32 @@
+{
+  "name": "wordfloat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "英语生词悬浮窗桌面端 + 云端生词本服务",
+  "workspaces": [
+    "packages/*",
+    "server",
+    "desktop"
+  ],
+  "scripts": {
+    "build:contracts": "npm run build -w @wordfloat/contracts",
+    "build:server": "npm run build:contracts && npm run build -w @wordfloat/server",
+    "build:desktop": "npm run build:contracts && npm run build -w @wordfloat/desktop",
+    "build": "npm run build:contracts && npm run build -w @wordfloat/server && npm run build -w @wordfloat/desktop",
+    "test:server": "npm run build:contracts && npm test -w @wordfloat/server",
+    "dev:server": "npm run build:contracts && npm run dev -w @wordfloat/server",
+    "dev:desktop": "npm run build:contracts && npm run dev -w @wordfloat/desktop",
+    "package:win": "npm run build:contracts && npm run package:win -w @wordfloat/desktop",
+    "mock:ai": "node server/scripts/mock-ai-server.mjs",
+    "smoke:server": "node server/scripts/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.2.0": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true,
+    "electron-winstaller@5.4.0": true
+  }
+}
