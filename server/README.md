@@ -198,6 +198,53 @@ curl -X POST http://127.0.0.1:3000/api/words \
 
 ## Docker 部署
 
+### 一键部署（推荐）
+
+脚本会自动完成：检查 Docker → 创建 `.env` → 生成随机 `JWT_SECRET` → 校验 AI 配置 →
+`docker compose up -d --build` → 轮询 `/api/health` 并打印状态。
+
+Linux / macOS：
+
+```bash
+chmod +x server/deploy.sh
+
+# 方式一：环境变量传入 AI 配置
+AI_API_KEY=sk-xxx AI_MODEL=gpt-4o-mini ./server/deploy.sh
+
+# 方式二：直接运行，首次会交互式要求输入 AI Key
+./server/deploy.sh
+```
+
+Windows PowerShell：
+
+```powershell
+# 方式一：环境变量传入
+$env:AI_API_KEY="sk-xxx"; $env:AI_MODEL="gpt-4o-mini"; .\server\deploy.ps1
+
+# 方式二：直接运行，首次会交互式要求输入 AI Key
+powershell -ExecutionPolicy Bypass -File server\deploy.ps1
+
+# 或使用 npm 脚本
+npm run deploy:server
+```
+
+日常运维：
+
+```bash
+./server/deploy.sh status     # 容器状态 + 健康检查
+./server/deploy.sh logs       # 跟踪日志
+./server/deploy.sh restart    # 重启
+./server/deploy.sh update     # 重新构建并滚动更新
+./server/deploy.sh down       # 停止容器（保留数据卷）
+```
+
+只想检查配置、不执行 docker 命令时加 `--dry-run`（PowerShell 为 `-DryRun`）。
+
+> 脚本只会在缺少 Docker / Compose / daemon 时失败，不会执行 `down -v`，数据卷 `wordfloat-data` 始终保留。
+> 如果使用云服务器，记得在安全组放行端口，或只监听本机并由 Nginx 反代（见下文）。
+
+### 手动部署
+
 ```bash
 cd server
 cp .env.example .env        # 填好 JWT_SECRET 与 AI 配置

@@ -88,7 +88,23 @@ wordfloat-phase1/
 npm install
 ```
 
-### 1. 启动服务端（Mock AI，无需真实 Key）
+### 1. 一键部署服务端（Docker，推荐）
+
+```bash
+# Linux / macOS
+AI_API_KEY=sk-xxx AI_MODEL=gpt-4o-mini ./server/deploy.sh
+
+# Windows PowerShell
+$env:AI_API_KEY="sk-xxx"; $env:AI_MODEL="gpt-4o-mini"; .\server\deploy.ps1
+```
+
+脚本会自动生成 `.env` 与随机 `JWT_SECRET`、构建并启动容器、轮询健康检查；首次也可直接运行后
+按提示输入 AI Key。日常运维用 `status / logs / restart / update / down`，详见
+[`server/README.md`](server/README.md#docker-部署)。
+
+### 2. 本地开发服务端（Mock AI，无需真实 Key）
+
+如果只是想验证链路，用本地 Mock AI：
 
 终端 1：
 
@@ -110,7 +126,7 @@ npm run dev:server
 也可以复制 `server/.env.example` 为 `server/.env` 后填写，启动时自动加载。健康检查：
 `http://127.0.0.1:3000/api/health`。
 
-### 2. 启动桌面端
+### 3. 启动桌面端
 
 ```bash
 npm run dev:desktop
@@ -119,7 +135,7 @@ npm run dev:desktop
 首次启动显示登录/注册引导。注册后输入 `serendipity` 回车，即可看到 AI 释义。
 真实使用前在设置页把服务端地址改成你的部署地址，并在服务端配置真实 AI Key。
 
-### 3. 打包 Windows 安装包
+### 4. 打包 Windows 安装包
 
 ```bash
 npm run package:win
@@ -142,6 +158,8 @@ npm run package:win
 | `npm run mock:ai` | 本地 OpenAI 兼容 Mock（端口 4010） |
 | `npm run smoke:server` | 服务端全链路冒烟（需服务已启动） |
 | `npm run package:win` | electron-builder 打包 NSIS + portable |
+| `./server/deploy.sh` | 服务端一键 Docker 部署（Linux/macOS） |
+| `npm run deploy:server` | 服务端一键 Docker 部署（Windows PowerShell） |
 
 服务端详细说明（环境变量、API 契约、Docker、Nginx 反代）见
 [`server/README.md`](server/README.md)；桌面端结构见 [`desktop/README.md`](desktop/README.md)。
@@ -242,11 +260,31 @@ $ docker compose -f server/docker-compose.yml config --quiet
 compose config ok
 ```
 
+**9. 一键部署脚本**
+
+```text
+$ bash -n server/deploy.sh
+bash syntax ok
+
+$ AI_API_KEY=test-key AI_MODEL=gpt-4o-mini DRY_RUN=1 bash server/deploy.sh
+[wordfloat] 已自动生成 JWT_SECRET（仅首次）
+[wordfloat] AI 配置已就绪：https://api.openai.com/v1 / gpt-4o-mini
+[wordfloat] Dry run：将执行 docker compose ... up -d --build
+
+$ .\server\deploy.ps1 up -DryRun
+[wordfloat] AI endpoint ready: https://api.openai.com/v1 / gpt-4o-mini
+[wordfloat] Dry run: docker compose ... up -d --build
+```
+
+脚本已覆盖 `.env` 自动创建、JWT 自动生成、环境变量/交互式 AI Key、`up/update/down/restart/logs/status`
+与健康检查轮询。
+
 ### 未验证
 
 - **真实 AI Key 调用**：本次全部使用本地 Mock AI，未产生真实模型费用。
 - **Docker 镜像构建/运行**：本机 Docker CLI 存在，但 Docker daemon 未运行
-  （`dockerDesktopLinuxEngine` 管道不可用），因此未执行 `docker compose build/up`。
+  （`dockerDesktopLinuxEngine` 管道不可用），因此未执行 `docker compose build/up`；
+  一键部署脚本的 Docker 部分只做了 dry-run，真实拉起容器需在启用 Docker 的机器上验证。
 - **NSIS 安装包的实际安装/卸载**：安装包已生成，但未在干净机器上执行安装流程。
 - **Nginx 反向代理与真实云服务器部署**：仅提供配置示例。
 - **全局快捷键 `Ctrl+Alt+W`**：在本机注册失败（组合键被其他程序占用），日志输出

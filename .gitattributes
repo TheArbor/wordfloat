@@ -1,0 +1,13 @@
+# 保证 Shell 脚本在 Linux 服务器上以 LF 检出
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Windows PowerShell 脚本用 CRLF 更稳妥
+*.ps1 text eol=crlf
+
+# 二进制资源
+*.png binary
+*.ico binary
+*.exe binary

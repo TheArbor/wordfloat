@@ -18,7 +18,9 @@
     "dev:desktop": "npm run build:contracts && npm run dev -w @wordfloat/desktop",
     "package:win": "npm run build:contracts && npm run package:win -w @wordfloat/desktop",
     "mock:ai": "node server/scripts/mock-ai-server.mjs",
-    "smoke:server": "node server/scripts/smoke.mjs"
+    "smoke:server": "node server/scripts/smoke.mjs",
+    "deploy:server": "powershell -NoProfile -ExecutionPolicy Bypass -File server/deploy.ps1",
+    "deploy:server:sh": "bash server/deploy.sh"
   },
   "engines": {
     "node": ">=20.19"
