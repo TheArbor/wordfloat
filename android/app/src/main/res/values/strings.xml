@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WordFloat</string>
+    <string name="notification_channel_floating">悬浮查词</string>
+    <string name="notification_channel_floating_desc">保持悬浮球与查词输入条常驻</string>
+    <string name="notification_title">WordFloat 悬浮查词运行中</string>
+    <string name="notification_text">点击打开应用，或使用操作关闭悬浮球</string>
+    <string name="notification_action_stop">关闭悬浮球</string>
+</resources>
