@@ -40,8 +40,9 @@ desktop/src/
 └─ renderer/             # React 界面
    ├─ FloatApp           # 360×120 / 360×440 悬浮窗
    ├─ LibraryApp         # 单词本 / 设置独立窗口
+   ├─ StudyApp           # AI 辅助学习独立窗口（组卷/翻译/批改结果）
    ├─ AuthForm           # 登录注册
-   ├─ WordsPanel         # 搜索、加载更多、详情、删除
+   ├─ WordsPanel         # 搜索、掌握状态筛选、加载更多、详情、删除
    └─ SettingsPanel      # 服务端地址、快捷键、失焦隐藏、开机自启
 ```
 
@@ -51,8 +52,12 @@ desktop/src/
   `%APPDATA%/WordFloat/session.enc`；渲染进程所有请求走 IPC，由主进程携带 token 发出。
 - **AI Key 不在客户端**：桌面端只调用自己的服务端。
 - **失败不丢词**：查询失败时保留输入与上次提交的单词，错误卡片提供「重试」。
+- **临时密码**：管理员重置密码后，登录返回 `mustChangePassword`，悬浮窗显示改密表单，
+  修改成功后恢复正常输入。
 - **契约先行**：`src/shared/desktopApi.ts` 定义完整 IPC 接口；服务端响应类型来自
   `packages/contracts`，避免两端字段漂移。
+- **AI 设置**：设置页可查看当前生效模型、选择默认模型、管理自配供应商、测试连接、从
+  `/models` 导入模型；添加供应商前必须滚动阅读并同意服务端版本化免责声明。
 - **界面**：无边框透明置顶窗口，`-webkit-app-region: drag` 拖动，托盘菜单与全局快捷键显隐。
 
 ## 本地数据

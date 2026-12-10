@@ -10,13 +10,17 @@ COPY package.json package-lock.json ./
 COPY packages/contracts/package.json packages/contracts/
 COPY server/package.json server/
 COPY desktop/package.json desktop/
-RUN npm ci --workspace @wordfloat/server --workspace @wordfloat/contracts --include-workspace-root
+COPY admin-web/package.json admin-web/
+RUN npm ci --workspace @wordfloat/server --workspace @wordfloat/contracts --workspace @wordfloat/admin-web --include-workspace-root
 
 # ---------- 编译 ----------
 FROM deps AS build
 COPY packages/contracts packages/contracts
 COPY server server
-RUN npm run build -w @wordfloat/contracts && npm run build -w @wordfloat/server
+COPY admin-web admin-web
+RUN npm run build -w @wordfloat/contracts \
+    && npm run build -w @wordfloat/server \
+    && npm run build -w @wordfloat/admin-web
 
 # ---------- 生产依赖（在带编译工具的镜像里安装 better-sqlite3） ----------
 FROM deps AS prod-deps
@@ -35,10 +39,12 @@ COPY package.json package-lock.json ./
 COPY packages/contracts/package.json packages/contracts/
 COPY server/package.json server/
 COPY desktop/package.json desktop/
+COPY admin-web/package.json admin-web/
 
 COPY --from=prod-deps /app/node_modules node_modules
 COPY --from=build /app/packages/contracts/dist packages/contracts/dist
 COPY --from=build /app/server/dist server/dist
+COPY --from=build /app/admin-web/dist admin-web/dist
 COPY server/migrations server/migrations
 
 RUN mkdir -p /data && chown -R node:node /data /app

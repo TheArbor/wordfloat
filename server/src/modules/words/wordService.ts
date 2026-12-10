@@ -31,8 +31,9 @@ export class WordService {
 
     let definition;
     try {
-      definition = await this.definitionProvider.generate(normalized);
+      definition = await this.definitionProvider.generate(userId, normalized);
     } catch (error) {
+      if (error instanceof AppError) throw error;
       const reason =
         error instanceof DefinitionProviderError ? error.message : errorMessage(error);
       throw new AppError(502, "AI_UPSTREAM_ERROR", `生成释义失败：${reason}。请稍后重试。`);
@@ -62,6 +63,7 @@ export class WordService {
       page: query.page,
       size: query.size,
       q: query.q,
+      state: query.state,
     });
   }
 

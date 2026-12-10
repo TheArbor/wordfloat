@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { masteryStateSchema } from "./study";
 
 export const meaningSchema = z.object({
   /** 词性，例如 n. / v. / adj. */
@@ -30,6 +31,10 @@ export type WordDefinition = z.infer<typeof wordDefinitionSchema>;
 export const wordRecordSchema = wordDefinitionSchema.extend({
   id: z.number().int().positive(),
   createdAt: z.string(),
+  masteryState: masteryStateSchema,
+  correctStreak: z.number().int().min(0),
+  masteredAt: z.string().nullable(),
+  lastGradedAt: z.string().nullable(),
 });
 export type WordRecord = z.infer<typeof wordRecordSchema>;
 
@@ -41,5 +46,7 @@ export const wordSummarySchema = z.object({
   /** 第一条中文释义，用于列表预览 */
   brief: z.string(),
   createdAt: z.string(),
+  masteryState: masteryStateSchema,
+  correctStreak: z.number().int().min(0),
 });
 export type WordSummary = z.infer<typeof wordSummarySchema>;

@@ -128,3 +128,40 @@ export function MonitorIcon({ size = 16, className }: IconProps) {
     </svg>
   );
 }
+
+export function StudyIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg {...baseProps(size)} className={className}>
+      <path d="M2 9l10-5 10 5-10 5L2 9z" />
+      <path d="M6 11.5V17c3 2 9 2 12 0v-5.5" />
+      <path d="M22 9v6" />
+    </svg>
+  );
+}
+
+export function ExternalLinkIcon({ size = 14, className }: IconProps) {
+  return (
+    <svg {...baseProps(size)} className={className}>
+      <path d="M14 4h6v6" />
+      <path d="M20 4l-8 8" />
+      <path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5" />
+    </svg>
+  );
+}
+
+export function ArrowLeftIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg {...baseProps(size)} className={className}>
+      <path d="M19 12H5" />
+      <path d="M11 18l-6-6 6-6" />
+    </svg>
+  );
+}
+
+export function CheckIcon({ size = 14, className }: IconProps) {
+  return (
+    <svg {...baseProps(size)} className={className}>
+      <path d="M20 6L9 17l-5-5" />
+    </svg>
+  );
+}

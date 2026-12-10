@@ -1,10 +1,24 @@
 import type { App } from "electron";
 import type {
+  AiConsentResponse,
+  AiModelsResponse,
+  AiProvider,
+  AiProviderListResponse,
+  AiSettingsResponse,
+  CreateAiProviderRequest,
   DeleteWordResponse,
   HealthResponse,
+  ImportAiModelsResponse,
   ListWordsResponse,
   LoginRequest,
   RegisterRequest,
+  StudyAttemptResult,
+  StudySessionDetail,
+  StudyStats,
+  StudyTranslation,
+  TestAiProviderResponse,
+  UpdateAiProviderRequest,
+  ChangePasswordResponse,
   User,
   WordRecord,
 } from "@wordfloat/contracts";
@@ -78,6 +92,26 @@ export class AppController {
     this.clearSession();
   }
 
+  changePassword(
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<ApiResult<ChangePasswordResponse>> {
+    return this.withSession(async () => {
+      const result = await this.api.changePassword(currentPassword, newPassword);
+      if (this.session) {
+        const updatedUser = { ...this.session.user, mustChangePassword: false };
+        this.session = { ...this.session, user: updatedUser };
+        try {
+          await this.options.tokenStore.save(this.session);
+        } catch {
+          // 服务端已改密；本地持久化失败不应回滚服务端结果
+        }
+        this.options.windows.broadcast(IPC.sessionChanged, updatedUser);
+      }
+      return result;
+    });
+  }
+
   addWord(word: string): Promise<ApiResult<{ word: WordRecord; created: boolean }>> {
     return this.withSession(async () => {
       const result = await this.api.addWord(word);
@@ -100,6 +134,75 @@ export class AppController {
       this.options.windows.broadcast(IPC.wordsChanged);
       return result;
     });
+  }
+
+  startStudySession(): Promise<ApiResult<StudySessionDetail>> {
+    return this.withSession(() => this.api.startStudySession());
+  }
+
+  getStudySession(id: number): Promise<ApiResult<StudySessionDetail>> {
+    return this.withSession(() => this.api.getStudySession(id));
+  }
+
+  submitStudyAttempt(
+    sessionId: number,
+    translations: StudyTranslation[],
+  ): Promise<ApiResult<StudyAttemptResult>> {
+    return this.withSession(async () => {
+      const result = await this.api.submitStudyAttempt(sessionId, translations);
+      this.options.windows.broadcast(IPC.wordsChanged);
+      return result;
+    });
+  }
+
+  studyStats(): Promise<ApiResult<StudyStats>> {
+    return this.withSession(() => this.api.studyStats());
+  }
+
+  aiConsent(): Promise<ApiResult<AiConsentResponse>> {
+    return this.withSession(() => this.api.aiConsent());
+  }
+
+  acceptAiConsent(version: string): Promise<ApiResult<AiConsentResponse>> {
+    return this.withSession(() => this.api.acceptAiConsent(version));
+  }
+
+  aiProviders(): Promise<ApiResult<AiProviderListResponse>> {
+    return this.withSession(() => this.api.aiProviders());
+  }
+
+  createAiProvider(input: CreateAiProviderRequest): Promise<ApiResult<AiProvider>> {
+    return this.withSession(() => this.api.createAiProvider(input));
+  }
+
+  updateAiProvider(
+    id: number,
+    patch: UpdateAiProviderRequest,
+  ): Promise<ApiResult<AiProvider>> {
+    return this.withSession(() => this.api.updateAiProvider(id, patch));
+  }
+
+  deleteAiProvider(id: number): Promise<ApiResult<{ deleted: true; id: number }>> {
+    return this.withSession(() => this.api.deleteAiProvider(id));
+  }
+
+  testAiProvider(
+    id: number,
+    modelId?: number,
+  ): Promise<ApiResult<TestAiProviderResponse>> {
+    return this.withSession(() => this.api.testAiProvider(id, modelId));
+  }
+
+  importAiModels(id: number): Promise<ApiResult<ImportAiModelsResponse>> {
+    return this.withSession(() => this.api.importAiModels(id));
+  }
+
+  aiModels(): Promise<ApiResult<AiModelsResponse>> {
+    return this.withSession(() => this.api.aiModels());
+  }
+
+  updateAiSettings(defaultModelId: number | null): Promise<ApiResult<AiSettingsResponse>> {
+    return this.withSession(() => this.api.updateAiSettings(defaultModelId));
   }
 
   async testConnection(serverUrl: string): Promise<ApiResult<HealthResponse>> {

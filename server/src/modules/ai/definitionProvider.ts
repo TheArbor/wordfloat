@@ -8,7 +8,7 @@ export interface DefinitionProvider {
   /** 用于日志与健康信息展示的适配器名称 */
   readonly name: string;
   /** 生成结构化英文释义；失败时抛出 DefinitionProviderError */
-  generate(word: string, signal?: AbortSignal): Promise<WordDefinition>;
+  generate(userId: number, word: string, signal?: AbortSignal): Promise<WordDefinition>;
 }
 
 /** AI 适配器错误：区分「供应商/网络问题」与业务错误，便于上层统一转成 502。 */

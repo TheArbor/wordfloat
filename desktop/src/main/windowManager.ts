@@ -34,6 +34,7 @@ const MODE_DIMS: Record<FloatMode, WeatherDims> = {
 export class WindowManager {
   private floatWindow: BrowserWindow | null = null;
   private libraryWindow: BrowserWindow | null = null;
+  private studyWindow: BrowserWindow | null = null;
   private tray: Tray | null = null;
   private currentShortcut: string | null = null;
   private floatMode: FloatMode = "collapsed";
@@ -192,6 +193,44 @@ export class WindowManager {
     });
   }
 
+  openStudy(): void {
+    if (this.studyWindow && !this.studyWindow.isDestroyed()) {
+      this.studyWindow.show();
+      this.studyWindow.focus();
+      return;
+    }
+
+    const win = new BrowserWindow({
+      width: 1040,
+      height: 760,
+      minWidth: 900,
+      minHeight: 640,
+      title: "WordFloat 学习",
+      backgroundColor: "#0b0f14",
+      show: false,
+      autoHideMenuBar: true,
+      icon: this.resourcePath("icon.png"),
+      webPreferences: {
+        preload: path.join(__dirname, "../preload/index.js"),
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+      },
+    });
+
+    this.harden(win.webContents);
+    win.on("closed", () => {
+      this.studyWindow = null;
+    });
+
+    this.studyWindow = win;
+    this.loadRenderer(win, "/study");
+    win.once("ready-to-show", () => {
+      win.show();
+      win.focus();
+    });
+  }
+
   createTray(): void {
     if (this.tray) return;
     const icon = nativeImage.createFromPath(this.resourcePath("tray.png"));
@@ -227,7 +266,7 @@ export class WindowManager {
   }
 
   broadcast(channel: string, payload?: unknown): void {
-    for (const win of [this.floatWindow, this.libraryWindow]) {
+    for (const win of [this.floatWindow, this.libraryWindow, this.studyWindow]) {
       if (win && !win.isDestroyed()) {
         win.webContents.send(channel, payload);
       }

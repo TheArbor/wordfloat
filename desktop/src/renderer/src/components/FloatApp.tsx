@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AddWordResponse } from "@wordfloat/contracts";
 import type { FloatMode } from "../../../shared/desktopApi";
 import { AuthForm } from "./AuthForm";
+import { PasswordChangeForm } from "./PasswordChangeForm";
 import {
   ArrowUpIcon,
   BookIcon,
@@ -43,8 +44,9 @@ export function FloatApp() {
       return;
     }
     if (prevUserId.current !== user.id) {
-      setMode("collapsed");
-      void window.wordfloat.window.setMode("collapsed");
+      const nextMode = user.mustChangePassword ? "expanded" : "collapsed";
+      setMode(nextMode);
+      void window.wordfloat.window.setMode(nextMode);
     }
     prevUserId.current = user.id;
   }, [ready, user]);
@@ -117,12 +119,12 @@ export function FloatApp() {
             {user && <span className="brand-user">{user.username}</span>}
           </div>
           <div className="window-actions no-drag">
-            {user && mode === "expanded" && (
+            {user && !user.mustChangePassword && mode === "expanded" && (
               <button type="button" title="收起" onClick={() => void applyMode("collapsed")}>
                 <ChevronDownIcon />
               </button>
             )}
-            {user && mode === "collapsed" && result && (
+            {user && !user.mustChangePassword && mode === "collapsed" && result && (
               <button type="button" title="展开" onClick={() => void applyMode("expanded")}>
                 <ChevronUpIcon />
               </button>
@@ -143,7 +145,11 @@ export function FloatApp() {
 
         {!user ? (
           <div className="float-body no-drag">
-            <AuthForm compact onSuccess={() => void applyMode("collapsed")} />
+            <AuthForm compact />
+          </div>
+        ) : user.mustChangePassword ? (
+          <div className="float-body no-drag">
+            <PasswordChangeForm onDone={() => void applyMode("collapsed")} />
           </div>
         ) : (
           <>

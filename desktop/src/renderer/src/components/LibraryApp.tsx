@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { LibraryTab } from "../../../shared/desktopApi";
 import { useAppSession } from "../hooks/useAppSession";
 import { AuthForm } from "./AuthForm";
-import { BookIcon, MonitorIcon, SettingsIcon } from "./Icons";
+import { BookIcon, MonitorIcon, SettingsIcon, StudyIcon } from "./Icons";
 import { SettingsPanel } from "./SettingsPanel";
 import { WordsPanel } from "./WordsPanel";
 
@@ -48,13 +48,22 @@ export function LibraryApp() {
           </button>
         </nav>
 
-        <button
-          type="button"
-          className="secondary-btn"
-          onClick={() => void window.wordfloat.window.showFloat()}
-        >
-          <MonitorIcon /> 打开悬浮窗
-        </button>
+        <div className="library-header-actions">
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={() => void window.wordfloat.window.openStudy()}
+          >
+            <StudyIcon /> 学习
+          </button>
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={() => void window.wordfloat.window.showFloat()}
+          >
+            <MonitorIcon /> 打开悬浮窗
+          </button>
+        </div>
       </header>
 
       <main className="library-main">

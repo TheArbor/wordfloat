@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { User } from "@wordfloat/contracts";
 import type { AppSettings } from "../../../shared/desktopApi";
+import { AiSettingsSection } from "./AiSettingsSection";
 import { LogoutIcon, RefreshIcon } from "./Icons";
 
 interface SettingsPanelProps {
@@ -207,8 +208,11 @@ export function SettingsPanel({ settings, user }: SettingsPanelProps) {
             {busy ? "保存中…" : "保存设置"}
           </button>
         </div>
+      </form>
 
-        {user && (
+      <AiSettingsSection user={user} />
+
+      {user && (
           <div className="settings-group account-group">
             <h3>账号</h3>
             <p className="muted">
@@ -219,7 +223,6 @@ export function SettingsPanel({ settings, user }: SettingsPanelProps) {
             </button>
           </div>
         )}
-      </form>
     </section>
   );
 }

@@ -7,7 +7,14 @@ import {
   type LibraryTab,
   type ListWordsQuery,
 } from "../shared/desktopApi";
-import type { LoginRequest, RegisterRequest, User } from "@wordfloat/contracts";
+import type {
+  CreateAiProviderRequest,
+  LoginRequest,
+  RegisterRequest,
+  StudyTranslation,
+  UpdateAiProviderRequest,
+  User,
+} from "@wordfloat/contracts";
 
 function subscribe<T>(channel: string, listener: (payload: T) => void): () => void {
   const handler = (_event: IpcRendererEvent, payload: T): void => listener(payload);
@@ -23,6 +30,8 @@ const api: DesktopApi = {
   auth: {
     register: (input: RegisterRequest) => ipcRenderer.invoke(IPC.authRegister, input),
     login: (input: LoginRequest) => ipcRenderer.invoke(IPC.authLogin, input),
+    changePassword: (currentPassword: string, newPassword: string) =>
+      ipcRenderer.invoke(IPC.authChangePassword, currentPassword, newPassword),
     logout: () => ipcRenderer.invoke(IPC.authLogout),
   },
 
@@ -39,11 +48,38 @@ const api: DesktopApi = {
       ipcRenderer.invoke(IPC.settingsTestConnection, serverUrl),
   },
 
+  study: {
+    startSession: () => ipcRenderer.invoke(IPC.studyStartSession),
+    getSession: (id: number) => ipcRenderer.invoke(IPC.studyGetSession, id),
+    submitAttempt: (sessionId: number, translations: StudyTranslation[]) =>
+      ipcRenderer.invoke(IPC.studySubmitAttempt, sessionId, translations),
+    stats: () => ipcRenderer.invoke(IPC.studyStats),
+  },
+
+  ai: {
+    consent: () => ipcRenderer.invoke(IPC.aiConsent),
+    acceptConsent: (version: string) => ipcRenderer.invoke(IPC.aiAcceptConsent, version),
+    providers: () => ipcRenderer.invoke(IPC.aiProviders),
+    createProvider: (input: CreateAiProviderRequest) =>
+      ipcRenderer.invoke(IPC.aiCreateProvider, input),
+    updateProvider: (id: number, patch: UpdateAiProviderRequest) =>
+      ipcRenderer.invoke(IPC.aiUpdateProvider, id, patch),
+    deleteProvider: (id: number) => ipcRenderer.invoke(IPC.aiDeleteProvider, id),
+    testProvider: (id: number, modelId?: number) =>
+      ipcRenderer.invoke(IPC.aiTestProvider, id, modelId),
+    importModels: (id: number) => ipcRenderer.invoke(IPC.aiImportModels, id),
+    models: () => ipcRenderer.invoke(IPC.aiModels),
+    updateSettings: (defaultModelId: number | null) =>
+      ipcRenderer.invoke(IPC.aiUpdateSettings, defaultModelId),
+  },
+
   window: {
     setMode: (mode: FloatMode) => ipcRenderer.invoke(IPC.windowSetMode, mode),
     hide: () => ipcRenderer.invoke(IPC.windowHide),
     showFloat: () => ipcRenderer.invoke(IPC.windowShowFloat),
     openLibrary: (tab?: LibraryTab) => ipcRenderer.invoke(IPC.windowOpenLibrary, tab ?? "words"),
+    openStudy: () => ipcRenderer.invoke(IPC.windowOpenStudy),
+    openExternal: (url: string) => ipcRenderer.invoke(IPC.systemOpenExternal, url),
   },
 
   onSessionChanged: (listener: (user: User | null) => void) =>

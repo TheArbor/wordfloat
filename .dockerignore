@@ -1,6 +1,7 @@
 **/node_modules
 desktop/out
 desktop/release
+admin-web/dist
 server/data
 data
 .git

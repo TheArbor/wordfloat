@@ -1,9 +1,31 @@
 import { z } from "zod";
 import { authResponseSchema, loginRequestSchema, registerRequestSchema, userSchema } from "./auth";
+import { masteryStateSchema } from "./study";
 import { wordRecordSchema, wordSummarySchema } from "./word";
 
-export { authResponseSchema, loginRequestSchema, registerRequestSchema, userSchema };
-export type { AuthResponse, LoginRequest, RegisterRequest, User } from "./auth";
+export * from "./admin";
+export * from "./aiConfig";
+export * from "./study";
+export {
+  authResponseSchema,
+  changePasswordRequestSchema,
+  changePasswordResponseSchema,
+  loginRequestSchema,
+  registerRequestSchema,
+  userRoleSchema,
+  userSchema,
+  userStatusSchema,
+} from "./auth";
+export type {
+  AuthResponse,
+  ChangePasswordRequest,
+  ChangePasswordResponse,
+  LoginRequest,
+  RegisterRequest,
+  User,
+  UserRole,
+  UserStatus,
+} from "./auth";
 export {
   exampleSchema,
   meaningSchema,
@@ -40,6 +62,8 @@ export type AddWordResponse = z.infer<typeof addWordResponseSchema>;
 /** GET /api/words 查询参数 */
 export const listWordsQuerySchema = z.object({
   q: z.string().trim().max(64).optional(),
+  /** 按掌握状态过滤；不传表示全部 */
+  state: masteryStateSchema.optional(),
   page: z.coerce.number().int().min(1).default(1),
   size: z.coerce.number().int().min(1).max(100).default(20),
 });

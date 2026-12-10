@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>CGTN Test</title>
+    <link>https://www.cgtn.com</link>
+    <description>Test feed</description>
+    <item>
+      <title>China builds a new wetland park</title>
+      <link>https://www.cgtn.com/news/2026-12-09/wetland-park.html</link>
+      <description><![CDATA[The park protects birds and gives residents a place to walk. <b>Local teams</b> planted native grass along the river.]]></description>
+      <pubDate>Wed, 09 Dec 2026 08:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>World markets watch shipping costs</title>
+      <link>https://www.cgtn.com/news/2026-12-09/shipping-costs.html</link>
+      <description>Companies are reviewing routes and delivery times as costs change.</description>
+      <pubDate>Wed, 09 Dec 2026 07:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

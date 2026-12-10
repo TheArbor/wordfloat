@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AppConfig } from "../../config";
 import { parseWith } from "../../lib/errors";
+import type { AuthService } from "../auth/authService";
 import { createAuthGuard, requireAuth } from "../auth/authGuard";
 import type { WordService } from "./wordService";
 
@@ -13,10 +14,13 @@ const idParamSchema = z.object({
 export interface WordRoutesDeps {
   config: AppConfig;
   wordService: WordService;
+  authService: AuthService;
 }
 
 export function registerWordRoutes(app: FastifyInstance, deps: WordRoutesDeps): void {
-  const guard = createAuthGuard(deps.config);
+  const guard = createAuthGuard(deps.config, (token) =>
+    deps.authService.authenticateToken(token, deps.config),
+  );
 
   app.get("/api/words", { preHandler: guard }, async (request) => {
     const user = requireAuth(request);

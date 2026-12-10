@@ -7,6 +7,11 @@ export function WordCard({ word }: { word: WordRecord }) {
       <div className="word-title-row">
         <h2>{word.word}</h2>
         {word.phonetic && <span className="phonetic">{word.phonetic}</span>}
+        <span className={`mastery-mini ${word.masteryState}`}>
+          {word.masteryState === "mastered"
+            ? "已掌握"
+            : `未掌握${word.correctStreak > 0 ? ` · ${word.correctStreak}/2` : ""}`}
+        </span>
       </div>
 
       <ul className="meaning-list">

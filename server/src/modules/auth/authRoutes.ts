@@ -19,7 +19,11 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRoutesDeps): 
     async (request, reply) => {
       const input = parseWith(registerRequestSchema, request.body, "注册信息不合法");
       const user = await deps.authService.register(input);
-      reply.status(201).send({ token: signAuthToken(user, deps.config), user });
+      reply.status(201).send({
+        token: signAuthToken(user, deps.config),
+        user,
+        mustChangePassword: user.mustChangePassword,
+      });
     },
   );
 
@@ -29,7 +33,11 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRoutesDeps): 
     async (request) => {
       const input = parseWith(loginRequestSchema, request.body, "登录信息不合法");
       const user = await deps.authService.login(input);
-      return { token: signAuthToken(user, deps.config), user };
+      return {
+        token: signAuthToken(user, deps.config),
+        user,
+        mustChangePassword: user.mustChangePassword,
+      };
     },
   );
 }

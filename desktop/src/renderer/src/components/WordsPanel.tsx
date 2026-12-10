@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
-import type { WordRecord, WordSummary } from "@wordfloat/contracts";
+﻿import { useCallback, useEffect, useState } from "react";
+import type { MasteryState, WordRecord, WordSummary } from "@wordfloat/contracts";
 import { SearchIcon, TrashIcon, CloseIcon, RefreshIcon } from "./Icons";
 import { WordCard } from "./WordCard";
 
 const PAGE_SIZE = 20;
+type StateFilter = "all" | MasteryState;
 
 function formatSyncTime(iso: string | null): string {
   if (!iso) return "—";
@@ -18,9 +19,10 @@ function formatDate(iso: string): string {
   return date.toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" });
 }
 
-/** 单词本：搜索、滚动加载、详情、删除。 */
+/** 单词本：搜索、掌握状态筛选、滚动加载、详情、删除。 */
 export function WordsPanel() {
   const [query, setQuery] = useState("");
+  const [stateFilter, setStateFilter] = useState<StateFilter>("all");
   const [items, setItems] = useState<WordSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [serverTime, setServerTime] = useState<string | null>(null);
@@ -31,35 +33,39 @@ export function WordsPanel() {
   const [detailBusy, setDetailBusy] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
 
-  const load = useCallback(async (nextPage: number, search: string, append: boolean) => {
-    setLoading(true);
-    setError(null);
-    const result = await window.wordfloat.words.list({
-      q: search.trim() || undefined,
-      page: nextPage,
-      size: PAGE_SIZE,
-    });
-    if (result.ok) {
-      setItems((previous) => (append ? [...previous, ...result.data.items] : result.data.items));
-      setTotal(result.data.total);
-      setServerTime(result.data.serverTime);
-      setPage(nextPage);
-    } else {
-      setError(result.error.message);
-    }
-    setLoading(false);
-  }, []);
+  const load = useCallback(
+    async (nextPage: number, search: string, state: StateFilter, append: boolean) => {
+      setLoading(true);
+      setError(null);
+      const result = await window.wordfloat.words.list({
+        q: search.trim() || undefined,
+        state: state === "all" ? undefined : state,
+        page: nextPage,
+        size: PAGE_SIZE,
+      });
+      if (result.ok) {
+        setItems((previous) => (append ? [...previous, ...result.data.items] : result.data.items));
+        setTotal(result.data.total);
+        setServerTime(result.data.serverTime);
+        setPage(nextPage);
+      } else {
+        setError(result.error.message);
+      }
+      setLoading(false);
+    },
+    [],
+  );
 
   useEffect(() => {
-    const timer = setTimeout(() => void load(1, query, false), 300);
+    const timer = setTimeout(() => void load(1, query, stateFilter, false), 300);
     return () => clearTimeout(timer);
-  }, [query, load]);
+  }, [query, stateFilter, load]);
 
   useEffect(() => {
     return window.wordfloat.onWordsChanged(() => {
-      void load(1, query, false);
+      void load(1, query, stateFilter, false);
     });
-  }, [load, query]);
+  }, [load, query, stateFilter]);
 
   const openDetail = async (id: number): Promise<void> => {
     setDetailBusy(true);
@@ -112,10 +118,31 @@ export function WordsPanel() {
         </div>
       </div>
 
+      <div className="word-filters" role="tablist">
+        {(
+          [
+            ["all", "全部"],
+            ["learning", "未掌握"],
+            ["mastered", "已掌握"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={stateFilter === value}
+            className={stateFilter === value ? "active" : ""}
+            onClick={() => setStateFilter(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {error && (
         <div className="error-banner">
           <span>{error}</span>
-          <button type="button" onClick={() => void load(1, query, false)}>
+          <button type="button" onClick={() => void load(1, query, stateFilter, false)}>
             <RefreshIcon size={14} /> 重试
           </button>
         </div>
@@ -123,9 +150,13 @@ export function WordsPanel() {
 
       {!loading && items.length === 0 ? (
         <div className="empty-state">
-          <p className="empty-title">{query ? "没有找到匹配的单词" : "生词本还是空的"}</p>
+          <p className="empty-title">{query ? "没有找到匹配的单词" : "这里还没有单词"}</p>
           <p className="muted">
-            {query ? "换个关键词试试。" : "在悬浮窗输入英文单词，回车后会自动保存到这里。"}
+            {query
+              ? "换个关键词或筛选条件试试。"
+              : stateFilter === "mastered"
+                ? "完成两轮全对的学习后，单词会出现在这里。"
+                : "在悬浮窗输入英文单词，回车后会自动保存到这里。"}
           </p>
         </div>
       ) : (
@@ -147,6 +178,11 @@ export function WordsPanel() {
               <div className="word-row-main">
                 <span className="word-row-word">{item.word}</span>
                 {item.phonetic && <span className="word-row-phonetic">{item.phonetic}</span>}
+                <span className={`mastery-mini ${item.masteryState}`}>
+                  {item.masteryState === "mastered"
+                    ? "已掌握"
+                    : `未掌握${item.correctStreak > 0 ? ` · ${item.correctStreak}/2` : ""}`}
+                </span>
               </div>
               <p className="word-row-brief">{item.brief}</p>
               <span className="word-row-date">{formatDate(item.createdAt)}</span>
@@ -176,7 +212,7 @@ export function WordsPanel() {
           <button
             type="button"
             className="secondary-btn"
-            onClick={() => void load(page + 1, query, true)}
+            onClick={() => void load(page + 1, query, stateFilter, true)}
           >
             加载更多（{total - items.length}）
           </button>

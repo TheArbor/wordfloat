@@ -6,19 +6,25 @@
   "workspaces": [
     "packages/*",
     "server",
-    "desktop"
+    "desktop",
+    "admin-web"
   ],
   "scripts": {
     "build:contracts": "npm run build -w @wordfloat/contracts",
     "build:server": "npm run build:contracts && npm run build -w @wordfloat/server",
     "build:desktop": "npm run build:contracts && npm run build -w @wordfloat/desktop",
-    "build": "npm run build:contracts && npm run build -w @wordfloat/server && npm run build -w @wordfloat/desktop",
+    "build:admin-web": "npm run build:contracts && npm run build -w @wordfloat/admin-web",
+    "build": "npm run build:contracts && npm run build -w @wordfloat/admin-web && npm run build -w @wordfloat/server && npm run build -w @wordfloat/desktop",
     "test:server": "npm run build:contracts && npm test -w @wordfloat/server",
     "dev:server": "npm run build:contracts && npm run dev -w @wordfloat/server",
     "dev:desktop": "npm run build:contracts && npm run dev -w @wordfloat/desktop",
+    "dev:admin": "npm run build:contracts && npm run dev -w @wordfloat/admin-web",
     "package:win": "npm run build:contracts && npm run package:win -w @wordfloat/desktop",
     "mock:ai": "node server/scripts/mock-ai-server.mjs",
     "smoke:server": "node server/scripts/smoke.mjs",
+    "smoke:admin": "node server/scripts/admin-smoke.mjs",
+    "smoke:ai": "node server/scripts/ai-smoke.mjs",
+    "smoke:admin-users": "node server/scripts/admin-users-smoke.mjs",
     "deploy:server": "powershell -NoProfile -ExecutionPolicy Bypass -File server/deploy.ps1",
     "deploy:server:sh": "bash server/deploy.sh"
   },

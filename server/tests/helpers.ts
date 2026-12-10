@@ -21,6 +21,10 @@ export function testConfig(overrides: Partial<AppConfig> = {}): AppConfig {
       timeoutMs: 1000,
     },
     rateLimit: { max: 1000, windowMs: 60_000 },
+    study: { providerMode: "mock", aiTimeoutMs: 5000, reviewSampleRate: 0.1 },
+    news: { feeds: [], timeoutMs: 1000, cacheHours: 24, topics: [], sinceDays: 7 },
+    admin: { username: null, cookieSecure: false, sessionHours: 8 },
+    credentialsKey: "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
     ...overrides,
   };
 }
@@ -31,7 +35,7 @@ export class FakeDefinitionProvider implements DefinitionProvider {
   readonly calls: string[] = [];
   failing = false;
 
-  async generate(word: string): Promise<WordDefinition> {
+  async generate(_userId: number, word: string): Promise<WordDefinition> {
     this.calls.push(word);
     if (this.failing) {
       throw new DefinitionProviderError("模拟 AI 上游故障");

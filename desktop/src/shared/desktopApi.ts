@@ -1,11 +1,25 @@
 import type {
   AddWordResponse,
+  AiConsentResponse,
+  AiModelsResponse,
+  AiProvider,
+  AiProviderListResponse,
+  AiSettingsResponse,
   ClientErrorCode,
+  CreateAiProviderRequest,
   ErrorCode,
   HealthResponse,
+  ImportAiModelsResponse,
   ListWordsResponse,
   LoginRequest,
+  MasteryState,
   RegisterRequest,
+  StudyAttemptResult,
+  StudySessionDetail,
+  StudyStats,
+  StudyTranslation,
+  TestAiProviderResponse,
+  UpdateAiProviderRequest,
   User,
   WordRecord,
 } from "@wordfloat/contracts";
@@ -45,6 +59,7 @@ export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError 
 
 export interface ListWordsQuery {
   q?: string;
+  state?: MasteryState;
   page?: number;
   size?: number;
 }
@@ -63,6 +78,10 @@ export interface DesktopApi {
   auth: {
     register(input: RegisterRequest): Promise<ApiResult<{ user: User }>>;
     login(input: LoginRequest): Promise<ApiResult<{ user: User }>>;
+    changePassword(
+      currentPassword: string,
+      newPassword: string,
+    ): Promise<ApiResult<{ changed: true }>>;
     logout(): Promise<void>;
   };
 
@@ -78,11 +97,42 @@ export interface DesktopApi {
     testConnection(serverUrl: string): Promise<ApiResult<HealthResponse>>;
   };
 
+  study: {
+    startSession(): Promise<ApiResult<StudySessionDetail>>;
+    getSession(id: number): Promise<ApiResult<StudySessionDetail>>;
+    submitAttempt(
+      sessionId: number,
+      translations: StudyTranslation[],
+    ): Promise<ApiResult<StudyAttemptResult>>;
+    stats(): Promise<ApiResult<StudyStats>>;
+  };
+
+  ai: {
+    consent(): Promise<ApiResult<AiConsentResponse>>;
+    acceptConsent(version: string): Promise<ApiResult<AiConsentResponse>>;
+    providers(): Promise<ApiResult<AiProviderListResponse>>;
+    createProvider(input: CreateAiProviderRequest): Promise<ApiResult<AiProvider>>;
+    updateProvider(
+      id: number,
+      patch: UpdateAiProviderRequest,
+    ): Promise<ApiResult<AiProvider>>;
+    deleteProvider(id: number): Promise<ApiResult<{ deleted: true; id: number }>>;
+    testProvider(
+      id: number,
+      modelId?: number,
+    ): Promise<ApiResult<TestAiProviderResponse>>;
+    importModels(id: number): Promise<ApiResult<ImportAiModelsResponse>>;
+    models(): Promise<ApiResult<AiModelsResponse>>;
+    updateSettings(defaultModelId: number | null): Promise<ApiResult<AiSettingsResponse>>;
+  };
+
   window: {
     setMode(mode: FloatMode): Promise<void>;
     hide(): Promise<void>;
     showFloat(): Promise<void>;
     openLibrary(tab?: LibraryTab): Promise<void>;
+    openStudy(): Promise<void>;
+    openExternal(url: string): Promise<void>;
   };
 
   onSessionChanged(listener: (user: User | null) => void): () => void;
@@ -97,6 +147,7 @@ export const IPC = {
   bootstrap: "app:bootstrap",
   authRegister: "auth:register",
   authLogin: "auth:login",
+  authChangePassword: "auth:change-password",
   authLogout: "auth:logout",
   wordsAdd: "words:add",
   wordsList: "words:list",
@@ -104,10 +155,26 @@ export const IPC = {
   wordsRemove: "words:remove",
   settingsUpdate: "settings:update",
   settingsTestConnection: "settings:test-connection",
+  studyStartSession: "study:start-session",
+  studyGetSession: "study:get-session",
+  studySubmitAttempt: "study:submit-attempt",
+  studyStats: "study:stats",
+  aiConsent: "ai:consent",
+  aiAcceptConsent: "ai:accept-consent",
+  aiProviders: "ai:providers",
+  aiCreateProvider: "ai:create-provider",
+  aiUpdateProvider: "ai:update-provider",
+  aiDeleteProvider: "ai:delete-provider",
+  aiTestProvider: "ai:test-provider",
+  aiImportModels: "ai:import-models",
+  aiModels: "ai:models",
+  aiUpdateSettings: "ai:update-settings",
   windowSetMode: "window:set-mode",
   windowHide: "window:hide",
   windowShowFloat: "window:show-float",
   windowOpenLibrary: "window:open-library",
+  windowOpenStudy: "window:open-study",
+  systemOpenExternal: "system:open-external",
   sessionChanged: "event:session-changed",
   settingsChanged: "event:settings-changed",
   wordsChanged: "event:words-changed",
