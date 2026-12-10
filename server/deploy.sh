@@ -18,9 +18,10 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPOSE_FILE="$SCRIPT_DIR/docker-compose.yml"
-ENV_FILE="$SCRIPT_DIR/.env"
+ENV_FILE="${WORDFLOAT_ENV_FILE:-$SCRIPT_DIR/.env}"
 ENV_EXAMPLE="$SCRIPT_DIR/.env.example"
 HEALTH_URL="${WORDFLOAT_HEALTH_URL:-http://127.0.0.1:3000/api/health}"
+ENV_BACKED_UP=0
 
 COMMAND="${1:-up}"
 DRY_RUN="${DRY_RUN:-0}"
@@ -47,6 +48,7 @@ WordFloat 服务端一键部署
   AI_BASE_URL   覆盖 .env 中的模型地址
   AI_API_KEY    覆盖 .env 中的模型 Key（首次运行也可交互输入）
   AI_MODEL      覆盖 .env 中的模型名
+  WORDFLOAT_ENV_FILE  指定 .env 路径（测试/CI 用，默认 server/.env）
   DRY_RUN=1     只做配置检查，不执行 docker 命令
 
 示例:
@@ -76,6 +78,16 @@ set_env() {
   local key="$1"
   local value="$2"
   local temp
+
+  # 修改前自动备份，绝不静默覆盖用户的 .env
+  if [[ "$ENV_BACKED_UP" != "1" && -f "$ENV_FILE" ]]; then
+    local backup="${ENV_FILE}.bak.$(date +%Y%m%d-%H%M%S)"
+    cp -p "$ENV_FILE" "$backup"
+    chmod 600 "$backup" 2>/dev/null || true
+    ENV_BACKED_UP=1
+    log "已备份现有 .env -> $(basename "$backup")"
+  fi
+
   temp="$(mktemp "${TMPDIR:-/tmp}/wordfloat-env.XXXXXX")"
   WF_KEY="$key" WF_VALUE="$value" awk '
     BEGIN { key = ENVIRON["WF_KEY"]; value = ENVIRON["WF_VALUE"]; done = 0 }
@@ -145,7 +157,7 @@ detect_compose() {
 }
 
 compose() {
-  "${COMPOSE[@]}" -f "$COMPOSE_FILE" "$@"
+  WORDFLOAT_COMPOSE_ENV_FILE="$ENV_FILE" "${COMPOSE[@]}" -f "$COMPOSE_FILE" "$@"
 }
 
 wait_health() {

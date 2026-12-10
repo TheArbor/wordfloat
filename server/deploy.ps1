@@ -18,10 +18,11 @@ $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ComposeFile = Join-Path $ScriptDir "docker-compose.yml"
-$EnvFile = Join-Path $ScriptDir ".env"
+$EnvFile = if ($env:WORDFLOAT_ENV_FILE) { $env:WORDFLOAT_ENV_FILE } else { Join-Path $ScriptDir ".env" }
 $EnvExample = Join-Path $ScriptDir ".env.example"
 $HealthUrl = if ($env:WORDFLOAT_HEALTH_URL) { $env:WORDFLOAT_HEALTH_URL } else { "http://127.0.0.1:3000/api/health" }
 $script:ComposeCommand = @()
+$script:EnvBackedUp = $false
 
 function Write-Step([string]$Message) {
     Write-Host "[wordfloat] $Message" -ForegroundColor Cyan
@@ -47,6 +48,7 @@ Environment overrides:
   AI_BASE_URL   Override AI_BASE_URL in server\.env
   AI_API_KEY    Override AI_API_KEY in server\.env
   AI_MODEL      Override AI_MODEL in server\.env
+  WORDFLOAT_ENV_FILE  Use a different .env path (for tests/CI)
 
 Examples:
   `$env:AI_API_KEY="sk-xxx"; `$env:AI_MODEL="gpt-4o-mini"; .\server\deploy.ps1
@@ -90,6 +92,14 @@ function Set-EnvValue([string]$Key, [string]$Value) {
     $lines = @(Read-EnvLines)
     $updated = New-Object System.Collections.Generic.List[string]
     $found = $false
+
+    # 修改前自动备份，绝不静默覆盖用户的 .env
+    if (!$script:EnvBackedUp -and (Test-Path -LiteralPath $EnvFile)) {
+        $backup = "$EnvFile.bak." + (Get-Date -Format "yyyyMMdd-HHmmss")
+        Copy-Item -LiteralPath $EnvFile -Destination $backup -Force
+        $script:EnvBackedUp = $true
+        Write-Step "Backed up existing .env to $(Split-Path -Leaf $backup)"
+    }
 
     foreach ($line in $lines) {
         if ($line.StartsWith($prefix)) {
@@ -187,6 +197,8 @@ function Invoke-Compose([string[]]$ComposeArgs) {
     if ($script:ComposeCommand.Count -gt 1) {
         $prefix = $script:ComposeCommand[1..($script:ComposeCommand.Count - 1)]
     }
+    # 让容器的 env_file 与脚本使用的是同一个文件，测试时可完全指向临时文件
+    $env:WORDFLOAT_COMPOSE_ENV_FILE = $EnvFile
     & $exe @prefix -f $ComposeFile @ComposeArgs
     if ($LASTEXITCODE -ne 0) {
         Fail ("docker compose failed with exit code {0}" -f $LASTEXITCODE)

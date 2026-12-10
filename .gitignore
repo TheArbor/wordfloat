@@ -8,6 +8,8 @@ data/
 *.db-wal
 .env
 .env.local
+.env.bak.*
+*.env.bak.*
 *.log
 .DS_Store
 coverage/
