@@ -119,24 +119,21 @@ ensure_env_file() {
 }
 
 ensure_ai_config() {
-  local key
+  local key model
   key="$(env_value AI_API_KEY)"
+  model="$(env_value AI_MODEL)"
 
+  # AI Key 现在是可选的：没配也能把服务起起来，
+  # 模型改在管理后台「AI 管理」里配置，或由用户在桌面端自配供应商。
   if [[ -z "$key" || "$key" == "sk-your-key" ]]; then
-    if [[ -t 0 ]]; then
-      printf '[wordfloat] 请输入 AI_API_KEY（输入不回显）: ' >&2
-      read -r -s key
-      printf '\n' >&2
-      [[ -n "$key" ]] || die "AI_API_KEY 不能为空"
-      set_env AI_API_KEY "$key"
-    else
-      die "server/.env 中的 AI_API_KEY 仍是占位符。请设置环境变量 AI_API_KEY，或编辑 server/.env 后重试。"
-    fi
+    log "未配置 AI_API_KEY：服务会正常启动，但查词与学习需要先配置模型"
+    log "  方式一：浏览器打开 http://<服务器地址>:3000/admin → AI 管理 → 新建平台供应商与模型"
+    log "  方式二：用户在桌面端「设置 → AI」自配供应商并使用自己的 Key"
+    log "  方式三：之后也可用环境变量再跑一次：AI_API_KEY=sk-xxx AI_MODEL=<模型名> ./server/deploy.sh update"
+    return 0
   fi
 
-  local model
-  model="$(env_value AI_MODEL)"
-  [[ -n "$model" ]] || die "server/.env 中缺少 AI_MODEL，请填写模型名（如 gpt-4o-mini）"
+  [[ -n "$model" ]] || die "已提供 AI_API_KEY 但缺少 AI_MODEL，请同时设置模型名（如 gpt-4o-mini）"
   log "AI 配置已就绪：$(env_value AI_BASE_URL) / $model"
 }
 

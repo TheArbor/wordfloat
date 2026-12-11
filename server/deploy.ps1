@@ -141,27 +141,18 @@ function Initialize-EnvFile([switch]$RequireAiKey) {
     if ($RequireAiKey) {
         $key = Read-EnvValue "AI_API_KEY"
         if ([string]::IsNullOrWhiteSpace($key) -or $key -eq "sk-your-key") {
-            if ([Console]::IsInputRedirected) {
-                Fail "AI_API_KEY is still a placeholder. Set the AI_API_KEY environment variable or edit server\.env."
-            }
-            $secure = Read-Host "Enter AI_API_KEY (input hidden)" -AsSecureString
-            $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
-            try {
-                $plain = [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
-            }
-            finally {
-                [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
-            }
-            if ([string]::IsNullOrWhiteSpace($plain)) {
-                Fail "AI_API_KEY cannot be empty."
-            }
-            Set-EnvValue "AI_API_KEY" $plain
-            Write-Step "Saved AI_API_KEY to server\.env"
+            # AI Key 现在是可选的：服务照常启动，模型到管理后台「AI 管理」里配置，
+            # 或由用户在桌面端「设置 → AI」自配供应商。
+            Write-Step "AI_API_KEY 未配置：服务会正常启动，但查词与学习需要先配置模型"
+            Write-Step "  方式一：浏览器打开 http://<服务器地址>:3000/admin -> AI 管理，新建平台供应商与模型"
+            Write-Step "  方式二：用户在桌面端「设置 -> AI」自配供应商并使用自己的 Key"
+            Write-Step "  方式三：之后可设置 `$env:AI_API_KEY 与 `$env:AI_MODEL 再跑一次 .\server\deploy.ps1 update"
+            return
         }
 
         $model = Read-EnvValue "AI_MODEL"
         if ([string]::IsNullOrWhiteSpace($model)) {
-            Fail "AI_MODEL is missing in server\.env."
+            Fail "AI_API_KEY is set but AI_MODEL is missing in server\.env."
         }
         Write-Step ("AI endpoint ready: {0} / {1}" -f (Read-EnvValue "AI_BASE_URL"), $model)
     }

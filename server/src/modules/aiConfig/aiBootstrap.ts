@@ -21,7 +21,10 @@ export function bootstrapAiFromEnv(
   if (repository.countProviders() > 0) {
     return { created: false, providerId: null, modelId: null };
   }
-  if (!config.ai.baseUrl || !config.ai.apiKey || !config.ai.model) {
+  // Key 为空或仍是示例占位符时不建引导供应商：此时模型应在管理后台配置，
+  // 否则会用占位 Key 建出一个调用必然失败的供应商。
+  const key = config.ai.apiKey.trim();
+  if (!config.ai.baseUrl || !key || key === "sk-your-key" || !config.ai.model) {
     return { created: false, providerId: null, modelId: null };
   }
 
